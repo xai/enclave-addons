@@ -21,9 +21,12 @@ too old, or when a paper must build against a specific release.
   release)
 - Adds supporting apt packages: `perl`, `curl`, `ca-certificates` (for the
   installer), `fontconfig` (system fonts for xelatex/lualatex),
-  `ghostscript`, `python3-pygments` (for minted), and `poppler-utils`
+  `ghostscript`, `python3-pygments` (for minted), `poppler-utils`
   (pdftoppm, so agents can render pages of the built PDF to images and
-  inspect their own output)
+  inspect their own output), and `librsvg2-bin` and `imagemagick` for
+  figure preparation (see
+  [Figures](../texlive-debian/README.md#figures) — the same notes apply
+  here)
 
 ## Configuration
 

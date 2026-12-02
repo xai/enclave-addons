@@ -24,3 +24,6 @@ aptPackages:
   - ghostscript
   - python3-pygments            # minted
   - poppler-utils               # pdftoppm/pdfinfo: render built PDFs to images
+  - fontconfig                  # fc-list/fc-match: system fonts for xelatex/lualatex
+  - librsvg2-bin                # rsvg-convert: SVG figures to PDF
+  - imagemagick                 # resize/crop raster figures, compare rendered pages

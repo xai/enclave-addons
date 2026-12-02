@@ -14,3 +14,5 @@ aptPackages:
   - ghostscript                 # not bundled with TeX Live on Linux
   - python3-pygments            # minted
   - poppler-utils               # pdftoppm/pdfinfo: render built PDFs to images
+  - librsvg2-bin                # rsvg-convert: SVG figures to PDF
+  - imagemagick                 # resize/crop raster figures, compare rendered pages

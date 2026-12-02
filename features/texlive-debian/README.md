@@ -26,6 +26,25 @@ Installs apt packages at image build time (roughly 4 GB in the image):
 - `latexmk`, `ghostscript`, `python3-pygments` (for minted), and
   `poppler-utils` (pdftoppm, so agents can render pages of the built PDF to
   images and inspect their own output)
+- `fontconfig` — `fc-list`/`fc-match`, to find the system font names
+  `fontspec` expects under xelatex/lualatex
+- `librsvg2-bin` and `imagemagick` — figure preparation: `rsvg-convert`
+  turns SVG into PDF, ImageMagick resizes, crops and compares raster images
+  (see [Figures](#figures))
+
+## Figures
+
+- SVG: convert once with `rsvg-convert -f pdf -o fig.pdf fig.svg` and include
+  the PDF with `\includegraphics`. The `svg` package's `\includesvg` shells
+  out to Inkscape, which is not installed: it is a GTK desktop application
+  that would add several hundred MB for that one command.
+- PDF to image: render with `pdftoppm -png -r 150 slides.pdf page`, then use
+  ImageMagick on the PNGs. Debian's ImageMagick security policy blocks the
+  Ghostscript-backed formats (PDF, PS, EPS), so pointing ImageMagick at the
+  PDF directly fails.
+- pdfpc: the presenter console is an interactive GUI with nothing to display
+  on in the container; run it on the host. The `.pdfpc` notes file it reads
+  is written by the LaTeX build (the `pdfpc` package), not by the viewer.
 
 ## Notes
 

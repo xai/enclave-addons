@@ -3,7 +3,7 @@
 set -eu
 
 script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
-remote=$script_dir/remote
+remote=$script_dir/commands/host/remote
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 

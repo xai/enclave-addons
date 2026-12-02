@@ -1,0 +1,5 @@
+schemaVersion: "1"
+kind: command
+name: check-pr
+displayName: Check PR
+description: Gather all feedback on the branch's GitHub PR, verify it against the code, then review, fix, or stop

@@ -1,0 +1,5 @@
+schemaVersion: "1"
+kind: command
+name: triage
+displayName: Triage
+description: Collect unaddressed feedback from the branch's PR and latest .reviews/ round, verify it, and fix the findings you select

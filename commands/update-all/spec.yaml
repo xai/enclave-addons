@@ -1,0 +1,5 @@
+schemaVersion: "1"
+kind: command
+name: update-all
+displayName: Update all tools
+description: Run enclave update once per installed tool, so every tool image gets the latest agent CLI

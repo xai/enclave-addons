@@ -1,11 +1,13 @@
 # shellcheck shell=sh
 # shellcheck disable=SC2034  # read by enclave-cmd.sh, which sources this file
 #
-# Machine-local defaults for the host commands. Copy this file to
-# enclave-cmd.local.sh next to it (dropping the .example suffix) and edit.
+# Machine-local defaults for the prompt commands (check-pr, rebase, triage).
+# Copy this file to enclave-cmd.local.sh in the enclave config root
+# (~/.config/enclave/ on Linux,
+# ~/Library/Application Support/org.eclipse.enclave/config/ on macOS) and edit.
 #
-# install.sh never writes enclave-cmd.local.sh, so reinstalling or updating the
-# add-ons repository leaves your settings alone. Point ENCLAVE_CMD_CONFIG at a
+# That is outside every extension, so installing, updating, or removing a
+# command extension leaves your settings alone. Point ENCLAVE_CMD_CONFIG at a
 # different path to keep it elsewhere.
 #
 # Precedence, lowest to highest:

@@ -1,11 +1,15 @@
 # shellcheck shell=sh
 #
-# Shared helpers for the user commands in the parent directory.
+# Shared helpers for the prompt commands (check-pr, rebase, triage).
+#
+# Each of those command extensions ships its own copy in
+# commands/host/lib/, because an extension is installed on its own and may
+# not link outside its directory. The copy in the add-ons repository's
+# commands/lib/ is the one to edit; commands/sync-lib.sh distributes it.
 #
 # Not a command itself: enclave's discovery only considers regular files
 # directly inside commands/host and skips subdirectories silently, so nothing
-# here shows up in `enclave --help`. (A non-executable file placed directly in
-# commands/host would instead be reported as a warning.)
+# here shows up in `enclave --help`.
 #
 # Usage from a command:
 #   . "${0%/*}/lib/enclave-cmd.sh"
@@ -24,7 +28,8 @@
 #
 # This library declares no tool of its own: a command that declares none runs
 # whatever `enclave run` defaults to. Machine-local preferences belong in
-# lib/enclave-cmd.local.sh, which the add-ons installer never writes; see
+# enclave-cmd.local.sh in the enclave config root, outside every extension, so
+# installing or updating one leaves them alone; see
 # lib/enclave-cmd.local.sh.example for the variables it can set.
 #
 # Per invocation, the env vars override all of the above:
@@ -35,11 +40,31 @@
 # Run any command with -h to see all of this with its resolved values.
 
 # Resolved from the calling command's own path, so an in-tree checkout and an
-# installed copy both find their neighbouring lib. enclave invokes user
+# installed copy both find their neighbouring lib. enclave invokes extension
 # commands by absolute path.
 enclave_cmd_dir=${0%/*}
 enclave_cmd_lib=$enclave_cmd_dir/lib/enclave-cmd.sh
-enclave_cmd_config=${ENCLAVE_CMD_CONFIG:-$enclave_cmd_dir/lib/enclave-cmd.local.sh}
+
+# enclave sets ENCLAVE_CONFIG_DIR for every host command; the fallback covers
+# running a command straight from a checkout.
+if [ -n "${ENCLAVE_CONFIG_DIR:-}" ]; then
+    enclave_cmd_config_root=$ENCLAVE_CONFIG_DIR
+elif [ "$(uname -s)" = Darwin ]; then
+    enclave_cmd_config_root="$HOME/Library/Application Support/org.eclipse.enclave/config"
+else
+    enclave_cmd_config_root=${XDG_CONFIG_HOME:-$HOME/.config}/enclave
+fi
+if [ -n "${ENCLAVE_CMD_CONFIG:-}" ]; then
+    enclave_cmd_config=$ENCLAVE_CMD_CONFIG
+else
+    enclave_cmd_config=$enclave_cmd_config_root/enclave-cmd.local.sh
+    # Where the file lived while these were plain user commands, next to the
+    # library in commands/host/lib/. Still read until it is moved.
+    if [ ! -e "$enclave_cmd_config" ] &&
+        [ -r "$enclave_cmd_config_root/commands/host/lib/enclave-cmd.local.sh" ]; then
+        enclave_cmd_config=$enclave_cmd_config_root/commands/host/lib/enclave-cmd.local.sh
+    fi
+fi
 
 enclave_cmd_tool=
 enclave_cmd_args=

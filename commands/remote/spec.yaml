@@ -1,0 +1,5 @@
+schemaVersion: "1"
+kind: command
+name: remote
+displayName: Remote
+description: Run Enclave in a remote checkout over SSH, syncing the current committed branch when starting a session

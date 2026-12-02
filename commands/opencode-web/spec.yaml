@@ -1,0 +1,5 @@
+schemaVersion: "1"
+kind: command
+name: opencode-web
+displayName: OpenCode web
+description: Serve OpenCode's web UI from a session and publish its port, on loopback unless told otherwise

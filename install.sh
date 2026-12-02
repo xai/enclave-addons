@@ -3,8 +3,8 @@
 #
 # Usage: ./install.sh [--enable] <add-on>...
 #
-# Extensions (features/, tools/) are copied into the enclave user extension
-# root. Installing is not activating: an opt-in feature stays inactive until
+# Extensions (features/, tools/, commands/) are copied into the enclave user
+# extension root. Installing is not activating: an opt-in feature stays inactive until
 # it is listed in the global enclave config, and this script only does that
 # when asked with --enable. Without it, the feature is on the machine and
 # every session decides for itself with `enclave --features "+<name>"` --
@@ -15,8 +15,8 @@
 # `# x-install-mode: per-run` comment are never enabled from here at all,
 # not even with --enable.
 #
-# User commands (commands/) are copied into the enclave commands directory
-# instead and are available immediately, no rebuild needed.
+# Command extensions (commands/) ship host commands only. They never reach an
+# image, so they are available immediately, no rebuild or enabling needed.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,20 +29,15 @@ EXT_ROOT="$CONFIG_ROOT/extensions"
 CONFIG_FILE="$CONFIG_ROOT/config.json"
 
 list_addons() {
-    local kind_dir dir cmd
-    for kind_dir in features tools; do
+    local kind_dir dir
+    for kind_dir in features tools commands; do
         for dir in "$SCRIPT_DIR/$kind_dir"/*/; do
             [ -f "${dir}spec.yaml" ] && printf '  %-20s (%s)\n' "$(basename "$dir")" "${kind_dir%s}"
         done
     done
-    for kind_dir in host session; do
-        for cmd in "$SCRIPT_DIR/commands/$kind_dir"/*; do
-            [ -f "$cmd" ] && [ -x "$cmd" ] && printf '  %-20s (%s command)\n' "$(basename "$cmd")" "$kind_dir"
-        done
-    done
-    # The last test above is routinely false (commands/host/lib/ is skipped),
-    # and a lister has no business reporting that as failure: errexit would
-    # take down a caller that only wanted to print usage.
+    # The last test above is routinely false (commands/lib/ has no spec), and a
+    # lister has no business reporting that as failure: errexit would take down
+    # a caller that only wanted to print usage.
     return 0
 }
 
@@ -59,14 +54,15 @@ usage() {
     list_addons
 }
 
-# Echo the kind directories (features|tools) containing the named extension,
-# one per line. $1 may be qualified ("features/<name>" / "tools/<name>") to
-# force a single kind; a bare name matches every kind it exists in (a feature
-# and a tool may legitimately share a name, e.g. neovim).
+# Echo the kind directories (features|tools|commands) containing the named
+# extension, one per line. $1 may be qualified ("features/<name>",
+# "tools/<name>", "commands/<name>") to force a single kind; a bare name
+# matches every kind it exists in (a feature and a tool may legitimately share
+# a name, e.g. neovim).
 find_extension() {
-    local name="$1" kinds="features tools" kind_dir found=1
+    local name="$1" kinds="features tools commands" kind_dir found=1
     case "$name" in
-        features/*|tools/*) kinds=${name%%/*}; name=${name#*/} ;;
+        features/*|tools/*|commands/*) kinds=${name%%/*}; name=${name#*/} ;;
     esac
     for kind_dir in $kinds; do
         if [ -f "$SCRIPT_DIR/$kind_dir/$name/spec.yaml" ]; then
@@ -77,53 +73,18 @@ find_extension() {
     return "$found"
 }
 
-# Echo the kind (host|session) of the named user command.
-find_command() {
-    local name="$1" kind
+# A plain user command of the same name wins over a command extension, so a
+# copy left behind by an older install.sh (which put commands there) would
+# silently keep running instead of the extension just installed.
+warn_shadowing_user_command() {
+    local name="$1" kind path
     for kind in host session; do
-        if [ -f "$SCRIPT_DIR/commands/$kind/$name" ] && [ -x "$SCRIPT_DIR/commands/$kind/$name" ]; then
-            echo "$kind"
-            return 0
+        path="$CONFIG_ROOT/commands/$kind/$name"
+        if [ -e "$path" ] || [ -L "$path" ]; then
+            echo "Warning: $path takes precedence over the extension." >&2
+            echo "         Remove it to use the extension: rm \"$path\"" >&2
         fi
     done
-    return 1
-}
-
-# Install the shared command library next to the installed commands. Commands
-# source it by relative path, so it has to travel with them. enclave-cmd.sh is
-# overwritten on every install; enclave-cmd.local.sh belongs to the machine and
-# is never touched.
-install_command_lib() {
-    local kind="$1" src_dir dest_dir file
-    case " $installed_libs " in
-        *" $kind "*) return 0 ;;
-    esac
-    src_dir="$SCRIPT_DIR/commands/$kind/lib"
-    [ -d "$src_dir" ] || return 0
-    dest_dir="$CONFIG_ROOT/commands/$kind/lib"
-    mkdir -p "$dest_dir"
-    for file in "$src_dir"/*; do
-        [ -f "$file" ] || continue
-        case "$(basename "$file")" in
-            *.local.sh) continue ;;
-        esac
-        cp "$file" "$dest_dir/"
-    done
-    installed_libs="$installed_libs $kind"
-    echo "Installed the shared command library to $dest_dir"
-}
-
-# Install a user command into the enclave commands directory. Enclave
-# discovers it at CLI parse time, so it works immediately without a rebuild.
-install_command() {
-    local name="$1" kind="$2" dest
-    dest="$CONFIG_ROOT/commands/$kind/$name"
-    mkdir -p "$(dirname "$dest")"
-    cp "$SCRIPT_DIR/commands/$kind/$name" "$dest"
-    chmod +x "$dest"
-    echo "Installed '$name' to $dest"
-    install_command_lib "$kind"
-    echo "'$name' is available immediately as: enclave $name"
 }
 
 # Add "+<name>" to the features array in the global config, creating the
@@ -233,14 +194,10 @@ install_addon() {
 
     name=$arg
     case "$arg" in
-        features/*|tools/*) name=${arg#*/} ;;
+        features/*|tools/*|commands/*) name=${arg#*/} ;;
     esac
 
     if ! kinds="$(find_extension "$arg")"; then
-        if kind_dir="$(find_command "$name")"; then
-            install_command "$name" "$kind_dir"
-            return 0
-        fi
         echo "Error: unknown add-on '$arg'" >&2
         echo >&2
         echo "Available add-ons:" >&2
@@ -248,8 +205,8 @@ install_addon() {
         return 1
     fi
 
-    # A bare name installs every kind it matches; qualify as features/<name>
-    # or tools/<name> to pick one.
+    # A bare name installs every kind it matches; qualify as features/<name>,
+    # tools/<name>, or commands/<name> to pick one.
     for kind_dir in $kinds; do
         src="$SCRIPT_DIR/$kind_dir/$name"
         dest="$EXT_ROOT/$kind_dir/$name"
@@ -260,6 +217,12 @@ install_addon() {
         cp -R "$src" "$dest"
         [ -f "$dest/install.sh" ] && chmod +x "$dest/install.sh"
         echo "Installed ${kind_dir%s} '$name' to $dest"
+
+        if [ "$kind_dir" = commands ]; then
+            echo "'$name' is available immediately as: enclave $name"
+            warn_shadowing_user_command "$name"
+            continue
+        fi
         needs_rebuild=1
 
         if grep -Eq '^kind:[[:space:]]*mixin' "$spec"; then
@@ -320,7 +283,6 @@ fi
 failed=0
 needs_rebuild=0
 activated=0
-installed_libs=
 for name in "${names[@]}"; do
     install_addon "$name" || failed=1
 done

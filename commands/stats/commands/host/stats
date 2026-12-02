@@ -1623,6 +1623,9 @@ def config_summary(config_root):
         n = len(list_dirs(os.path.join(ext, kind)))
         if n:
             parts.append("%d user %s" % (n, kind if n != 1 else kind[:-1]))
+    n = len(list_dirs(os.path.join(ext, "commands")))
+    if n:
+        parts.append("%d command extension%s" % (n, "s" if n != 1 else ""))
     for kind in ("host", "session"):
         d = os.path.join(config_root, "commands", kind)
         try:

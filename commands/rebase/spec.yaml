@@ -1,0 +1,5 @@
+schemaVersion: "1"
+kind: command
+name: rebase
+displayName: Rebase
+description: Agent-assisted rebase onto a target branch (default main) that preserves the intent of both sides

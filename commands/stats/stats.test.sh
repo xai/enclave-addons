@@ -3,7 +3,7 @@
 set -eu
 
 script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
-stats=$script_dir/stats
+stats=$script_dir/commands/host/stats
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
@@ -48,7 +48,8 @@ export ENCLAVE_CONFIG_DIR="$tmp/config"
 export TZ=UTC
 export COLUMNS=100
 unset NO_COLOR ENCLAVE_BIN
-mkdir -p "$HOME" "$ENCLAVE_CONFIG_DIR/skills/one" "$ENCLAVE_CONFIG_DIR/commands/host"
+mkdir -p "$HOME" "$ENCLAVE_CONFIG_DIR/skills/one" "$ENCLAVE_CONFIG_DIR/commands/host" \
+    "$ENCLAVE_CONFIG_DIR/extensions/commands/one/commands/host"
 
 if [ "$(uname)" = Darwin ]; then
     state="$HOME/Library/Application Support/org.eclipse.enclave/state"
@@ -269,7 +270,7 @@ assert_line '^  Agent memory +1 file in 1 project \(claude 1\)$' "$report"
 assert_line '^  Shell +3 commands in enclave shell history$' "$report"
 assert_line '^  Parallel stores +1 config store besides default' "$report"
 assert_line '^  Subagents +Claude 1 · Codex 1 subagent transcripts' "$report"
-assert_line '^  Setup +1 host command · 1 shared skill$' "$report"
+assert_line '^  Setup +1 command extension · 1 host command · 1 shared skill$' "$report"
 
 assert_line '^  3 gateway session starts · 1 gateway \(restricted ×1\)$' "$report"
 assert_line '^  1 HTTP request \(↑ 10B ↓ 20B\) · 1 TCP connection · 1 DNS denial$' "$report"

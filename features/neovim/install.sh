@@ -75,6 +75,13 @@ vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 
 -- Load plugins from lua/plugins/
 require("lazy").setup("plugins")
+
+-- Neovim's stock colorscheme draws most syntax groups (Statement, PreProc,
+-- Type, ...) in the normal text color. catppuccin follows 'background':
+-- mocha when dark, latte when light. 'background' is not hardcoded: Neovim
+-- detects it from the terminal (OSC 11) and reloads the colorscheme when it
+-- changes; terminals that do not answer leave it dark.
+pcall(vim.cmd.colorscheme, "catppuccin") -- stock colors if the plugin is missing
 INITLUA
 
 cat > "$HOME/.config/nvim/lua/plugins/editor.lua" <<'PLUGINS'
@@ -87,6 +94,13 @@ return {
   "junegunn/fzf.vim",
 }
 PLUGINS
+
+# Colorscheme, loaded from init.lua
+cat > "$HOME/.config/nvim/lua/plugins/colorscheme.lua" <<'COLORS'
+return {
+  { "catppuccin/nvim", name = "catppuccin", lazy = false, priority = 1000 },
+}
+COLORS
 
 # Pre-install plugins at build time; the sandbox cannot reach github.com
 # at runtime unless the session network policy allows it.

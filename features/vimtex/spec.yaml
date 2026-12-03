@@ -1,0 +1,11 @@
+schemaVersion: "1"
+kind: mixin
+name: vimtex
+displayName: VimTeX
+description: VimTeX plugin for Neovim, for projects that also select a TeX Live feature
+# x-install-mode: per-run -- install.sh must NOT add this feature to the
+# global config: it needs a TeX Live feature in the same image and fails the
+# build without one. Select it per project or per run alongside texlive-*.
+defaultEnabled: false
+priority: 90
+failOnInstallError: true

@@ -80,9 +80,9 @@ enclave --rebuild
 ```
 
 It only ever appends `"+<name>"` to the `features` array and leaves the rest of
-the file alone. A feature whose spec is marked `# x-install-mode: per-run` (only
-[vimwiki](features/vimwiki/) today) is never enabled from here, not even with
-`--enable`.
+the file alone. A feature whose spec is marked `# x-install-mode: per-run`
+([vimwiki](features/vimwiki/) and [vimtex](features/vimtex/)) is never enabled
+from here, not even with `--enable`.
 
 ## Available add-ons
 
@@ -90,6 +90,7 @@ the file alone. A feature whose spec is marked `# x-install-mode: per-run` (only
 | --- | --- | --- |
 | [neovim](features/neovim/) | feature | Neovim editor with lazy.nvim and sensible defaults |
 | [vimwiki](features/vimwiki/) | feature | Vimwiki plugin on top of the neovim feature; dormant outside unlocked vimwiki sessions. Per-run feature: select with `--features +neovim,+vimwiki`, never enabled globally |
+| [vimtex](features/vimtex/) | feature | VimTeX plugin on top of the neovim feature, compiling with latexmk. Needs a TeX Live feature in the same image; select it per project with `+texlive-debian,+vimtex` (or `+texlive-upstream`), never enabled globally |
 | [neovim (tool)](tools/neovim/) | tool | `enclave --tool neovim` — Neovim as the session tool, for editor-only sandboxes |
 | [texlive-debian](features/texlive-debian/) | feature | TeX Live from Debian packages, sized for math/CS papers (beamer, TikZ, biblatex/biber, latexmk, IEEE/ACM classes) |
 | [texlive-upstream](features/texlive-upstream/) | feature | Current or pinned TeX Live release from TUG/CTAN via install-tl; wins over texlive-debian on `PATH` |

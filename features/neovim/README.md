@@ -13,7 +13,9 @@ defaults, and sets it as the container's default editor (`$EDITOR`/`$VISUAL`).
   must be installed at build time because the sandbox network policy blocks
   github.com at runtime by default
 - Writes an `init.lua` with sensible defaults (space leader, relative
-  numbers, 4-space indent, system clipboard, persistent undo, ...)
+  numbers, 4-space indent, system clipboard, persistent undo, ...) and a
+  `:SoftWrap <width>` command that soft-wraps the current window at word
+  boundaries (`wrap`, `linebreak`, `breakindent`) and resizes it to that width
 - Exports `EDITOR=nvim` and `VISUAL=nvim` at container startup
 
 ## Configuration

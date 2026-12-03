@@ -61,6 +61,15 @@ vim.opt.undofile = true
 vim.opt.updatetime = 250
 vim.opt.timeoutlen = 300
 
+-- Soft-wrap the current window at word boundaries and set its width:
+-- :SoftWrap 80
+vim.api.nvim_create_user_command("SoftWrap", function(opts)
+  vim.opt_local.wrap = true
+  vim.opt_local.linebreak = true
+  vim.opt_local.breakindent = true
+  vim.cmd("vertical resize " .. opts.args)
+end, { nargs = 1, desc = "Soft-wrap the current window and set its width" })
+
 -- lazy.nvim is cloned at image build time by install.sh
 vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 
